@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KCET Full-Length Mock Simulator (180 Mins)</title>
+    <style>
+        /* Professional Examination Interface Styling */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .test-container {
+            width: 100%;
+            max-width: 1100px;
+            display: grid;
+            grid-template-columns: 2.2fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .test-container { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+        }
+
+        h2 { color: #f59e0b; margin-top: 0; font-size: 22px; text-transform: uppercase; letter-spacing: 0.5px;}
+        
+        .test-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #334155;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .timer {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ef4444;
+            font-family: monospace;
+            background: #0f172a;
+            padding: 8px 18px;
+            border-radius: 6px;
+            border: 1px solid #ef4444;
+        }
+
+        /* Subject Tab Switchers */
+        .subject-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            background: #334155;
+            color: #94a3b8;
+            border: 1px solid #475569;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 13px;
+        }
+
+        .tab-btn.active {
+            background: #2563eb;
+            color: white;
+            border-color: #3b82f6;
+        }
+
+        .tab-btn.physics.active { background: #eab308; color: #0f172a; border-color: #f59e0b;}
+        .tab-btn.chemistry.active { background: #06b6d4; color: #0f172a; border-color: #22d3ee;}
+        .tab-btn.maths.active { background: #10b981; color: white; border-color: #34d399;}
+
+        /* Options Mapping */
+        .option-container { margin-top: 20px; }
+
+        .option-btn {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            background: #273549;
+            color: #f8fafc;
+            border: 1px solid #475569;
+            padding: 14px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .option-btn:hover { background: #334155; }
+        .option-btn.selected {
+            background: #1e3a8a;
+            border-color: #3b82f6;
+        }
+
+        .option-prefix {
+            font-weight: bold;
+            color: #38bdf8;
+            margin-right: 12px;
+            background: #0f172a;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .nav-btns {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            border-top: 1px solid #334155;
+            padding-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            font-size: 14px;
+        }
+
+        .btn-secondary { background: #475569; color: white; }
+        .btn-primary { background: #2563eb; color: white; }
+        .btn-submit { background: #22c55e; color: white; }
+
+        /* Matrix Navigation Palette */
+        .grid-palette {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            max-height: 280px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            padding-right: 4px;
+        }
+
+        .palette-no {
+            background: #334155;
+            color: white;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .palette-no.active { border: 2px solid #38bdf8; }
+        .palette-no.answered { background: #22c55e; }
+
+        .hidden { display: none !important; }
+        
+        /* Score Sheet Results Styling */
+        .subject-breakdown {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .sub-score-box {
+            padding: 15px;
+            border-radius: 8px;
+            background: #0f172a;
+            border: 1px solid #334155;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="test-container" id="test-screen">
+        <!-- Workspace Area -->
+        <div class="card">
+            <!-- Subject Headers -->
+            <div class="subject-tabs">
+                <button class="tab-btn physics active" onclick="switchSubject('physics')">Physics (60)</button>
+                <button class="tab-btn chemistry" onclick="switchSubject('chemistry')">Chemistry (60)</button>
+                <button class="tab-btn maths" onclick="switchSubject('maths')">Mathematics (60)</button>
+            </div>
+
+            <div class="test-header">
+                <div>
+                    <h2 id="current-subject-title">Physics Section</h2>
+                    <span style="color: #94a3b8; font-size: 13px;">No Negative Marking Blueprint</span>
+                </div>
+                <div class="timer" id="timer">180:00</div>
+            </div>
+
+            <div id="question-box">
+                <h3 id="q-text" style="font-size: 17px; line-height: 1.5;">Loading Question...</h3>
+                <div class="option-container" id="options-box"></div>
+            </div>
+
+            <div class="nav-btns">
+                <button class="btn btn-secondary" id="prev-btn" onclick="changeQuestion(-1)">Previous</button>
+                <button class="btn btn-primary" id="next-btn" onclick="changeQuestion(1)">Next</button>
+            </div>
+        </div>
+
+        <!-- Palette Grid Controller -->
+        <div class="card" style="height: fit-content;">
+            <div style="font-size: 13px; color: #94a3b8; text-transform: uppercase; margin-bottom: 12px; text-align: center; font-weight: bold;">Question Navigation Matrix</div>
+            <div class="grid-palette" id="question-palette"></div>
+            <button class="btn btn-submit" style="width: 100%; padding: 14px;" onclick="endTest()">Submit Examination Sheet</button>
+        </div>
+    </div>
+
+    <!-- Scorecard Output Dashboard -->
+    <div class="card hidden" id="result-screen" style="width: 100%; max-width: 650px; text-align: center;">
+        <h2>KEA Composite Scorecard</h2>
+        <div style="font-size: 48px; font-weight: bold; color: #22c55e; margin: 15px 0;" id="total-score">0 / 180</div>
+        
+        <div class="subject-breakdown">
+            <div class="sub-score-box" style="border-top: 4px solid #eab308;">
+                <h4 style="margin:0; color:#eab308;">Physics</h4>
+                <p id="p-score" style="font-size:20px; font-weight:bold; margin:10px 0;">0 / 60</p>
+            </div>
+            <div class="sub-score-box" style="border-top: 4px solid #06b6d4;">
+                <h4 style="margin:0; color:#06b6d4;">Chemistry</h4>
+                <p id="chart-c-score" style="font-size:20px; font-weight:bold; margin:10px 0;">0 / 60</p>
+            </div>
+            <div class="sub-score-box" style="border-top: 4px solid #10b981;">
+                <h4 style="margin:0; color:#10b981;">Maths</h4>
+                <p id="m-score" style="font-size:20px; font-weight:bold; margin:10px 0;">0 / 60</p>
+            </div>
+        </div>
+
+        <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="window.location.reload()">Reset and Re-attempt Simulator</button>
+    </div>
+
+    <script>
+        // Core Examination Database Setup
+        // Total questions map down to 60 slots per section inside arrays
+        const examDatabase = {
+            physics: [
+                { q: "A capacitor of capacitance C is charged to a potential V. The electrostatic energy stored in it is:", options: ["1/2 C²V", "1/2 CV²", "CV", "C/V"], correct: 1 },
+                { q: "The resistivity of a metallic wire conductor depends directly upon its:", options: ["Length configuration", "Cross-section geometry", "Nature of material & temperature", "Mass structure"], correct: 2 }
+                // Remaining 3 to 60 fill parameters map dynamically below
+            ],
+            chemistry: [
+                { q: "Which type of defect decreases the overall density of a crystalline solid compound structure?", options: ["Frenkel Defect", "Schottky Defect", "Interstitial Defect", "Metal Excess Defect"], correct: 1 },
+                { q: "What is the order of reaction configuration for an ideal radioactive decay process sequence?", options: ["Zero Order", "First Order", "Second Order", "Third Order"], correct: 1 }
+            ],
+            maths: [
+                { q: "If a matrix A is symmetric as well as skew-symmetric, then matrix configuration A corresponds to a:", options: ["Diagonal Matrix", "Null Zero Matrix", "Unit Identity Matrix", "Square Matrix"], correct: 1 },
+                { q: "The value of integration variable ∫ (sec²x / cosec²x) dx equals exactly:", options: ["tan x - x + C", "tan x + x + C", "cot x - x + C", "None of these"], correct: 0 }
+            ]
+        };
+
+        // Automated Database Generation Filler: Pushes baseline slots up to 60 questions per section
+        function fillSectionTo60(subjectCode) {
+            const baseCount = examDatabase[subjectCode].length;
+            for (let i = baseCount; i < 60; i++) {
+                examDatabase[subjectCode].push({
+                    q: `Practice Matrix Template Question ${i + 1} for KCET ${subjectCode.toUpperCase()}.`,
+                    options: ["Sample Structural Alternative Option A", "Sample Structural Alternative Option B", "Correct Target Answer Selection", "Sample Structural Alternative Option D"],
+                    correct: 2
+                });
+            }
+        }
+        fillSectionTo60('physics');
+        fillSectionTo60('chemistry');
+        fillSectionTo60('maths');
+
+        // Engine State Parameters
+        let activeSubject = 'physics';
+        let currentIdx = 0;
+        let answers = { physics: Array(60).fill(null), chemistry: Array(60).fill(null), maths: Array(60).fill(null) };
+        let timerSeconds = 10800; // 180 Minutes standard KEA blueprint time limit
+
+        // Master Global Clock Interval System
+        const countdownElement = document.getElementById("timer");
+        const operationalClock = setInterval(() => {
+            timerSeconds--;
+            let h = Math.floor(timerSeconds / 3600).toString().padStart(2, '0');
+            let m = Math.floor((timerSeconds % 3600) / 60).toString().padStart(2, '0');
+            let s = (timerSeconds % 60).toString().padStart(2, '0');
+            countdownElement.innerText = `${h}:${m}:${s}`;
+            if (timerSeconds <= 0) { clearInterval(operationalClock); endTest(); }
+        }, 1000);
+
+        // Render Matrix Navigation Palette Blocks
+        function buildPaletteMatrix() {
+            const paletteGrid = document.getElementById("question-palette");
+            paletteGrid.innerHTML = "";
+            
+            for (let i = 0; i < 60; i++) {
+                const node = document.createElement("div");
+                node.className = `palette-no ${i === currentIdx ? 'active' : ''} ${answers[activeSubject][i] !== null ? 'answered' : ''}`;
+                node.innerText = (i + 1).toString().padStart(2, '0');
+                node.onclick = () => { currentIdx = i; displayQuestionNode(); };
+                paletteGrid.appendChild(node);
+            }
+        }
+
+        // Active State Display Renderer
+        function displayQuestionNode() {
+            buildPaletteMatrix();
+            const dataNode = examDatabase[activeSubject][currentIdx];
+            document.getElementById("q-text").innerText = `Question ${(currentIdx + 1).toString().padStart(2, '0')}: ${dataNode.q}`;
+            
+            const boxContainer = document.getElementById("options-box");
+            boxContainer.innerHTML = "";
+            const prefixes = ["A", "B", "C", "D"];
+            
+            dataNode.options.forEach((val, idx) => {
+                const optButton = document.createElement("button");
+                optButton.className = `option-btn ${answers[activeSubject][currentIdx] === idx ? 'selected' : ''}`;
+                optButton.innerHTML = `<span class="option-prefix">${prefixes[idx]}</span> <span>${val}</span>`;
+                optButton.onclick = () => { answers[activeSubject][currentIdx] = idx; displayQuestionNode(); };
+                boxContainer.appendChild(optButton);
+            });
+
+            document.getElementById("prev-btn").style.visibility = currentIdx === 0 ? "hidden" : "visible";
+            document.getElementById("next-btn").innerText = currentIdx === 59 ? "Next Section" : "Next";
+        }
+
+        // Subject Tab Switch Logic
+        function switchSubject(targetSubject) {
+            document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+            document.querySelector(`.tab-btn.${targetSubject}`).classList.add("active");
+            
+            // Adjust header label accenting
+            document.getElementById("current-subject-title").innerText = `${targetSubject.charAt(0).toUpperCase() + targetSubject.slice(1)} Section`;
+            
+            activeSubject = targetSubject;
+            currentIdx = 0;
+            displayQuestionNode();
+        }
+
+        function changeQuestion(step) {
+            if (step === 1 && currentIdx === 59) {
+                if (activeSubject === 'physics') switchSubject('chemistry');
+                else if (activeSubject === 'chemistry') switchSubject('maths');
+                return;
+            }
+            currentIdx += step;
+            displayQuestionNode();
+        }
+
+        // Processing Composite Final Scorecard Report
+        function endTest() {
+            clearInterval(operationalClock);
+            document.getElementById("test-screen").classList.add("hidden");
+            document.getElementById("result-screen").classList.remove("hidden");
+
+            let scores = { physics: 0, chemistry: 0, maths: 0 };
+            
+            ['physics', 'chemistry', 'maths'].forEach(sub => {
+                answers[sub].forEach((ans, idx) => {
+                    if (ans === examDatabase[sub][idx].correct) scores[sub]++;
+                });
+            });
+
+            const combinedTotal = scores.physics + scores.chemistry + scores.maths;
+            document.getElementById("total-score").innerText = `${combinedTotal} / 180`;
+            document.getElementById("p-score").innerText = `${scores.physics} / 60`;
+            document.getElementById("chart-c-score").innerText = `${scores.chemistry} / 60`;
+            document.getElementById("m-score").innerText = `${scores.maths} / 60`;
+        }
+
+        // Trigger Setup Node on Boot
+        displayQuestionNode();
+    </script>
+</body>
+</html>
